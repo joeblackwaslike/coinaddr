@@ -99,6 +99,7 @@ Currency(
     charset=(b"rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz"),
 )
 Currency("ethereum", ticker="eth", validator="Ethereum")
+Currency("nano", ticker="xno", validator="Nano")
 Currency("ether-zero", ticker="etz", validator="Ethereum")
 Currency("ethereum-classic", ticker="etc", validator="Ethereum")
 Currency(
