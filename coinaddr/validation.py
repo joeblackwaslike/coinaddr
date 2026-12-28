@@ -189,7 +189,7 @@ class NanoValidator(ValidatorBase):
 
     name = "Nano"
     alphabet = "13456789abcdefghijkmnopqrstuwxyz"
-    pattern = re.compile(r"^(nano|xrb)_[13][13456789abcdefghijkmnopqrstuwxyz]{59}$")
+    pattern = re.compile(r"(nano|xrb)_[13][13456789abcdefghijkmnopqrstuwxyz]{59}")
 
     def validate(self):
         """Validate the address."""
@@ -198,7 +198,7 @@ class NanoValidator(ValidatorBase):
         except UnicodeDecodeError:
             return False
 
-        if not self.pattern.match(address):
+        if not self.pattern.fullmatch(address):
             return False
 
         number = 0
@@ -249,7 +249,7 @@ class ValidationRequest:
     def networks(self):
         """Concatenated list of all version bytes for currency."""
         networks = tuple(self.currency.networks.values())
-        return functools.reduce(operator.concat, networks)
+        return functools.reduce(operator.concat, networks, ())
 
     def execute(self):
         """Execute this request and return the result."""

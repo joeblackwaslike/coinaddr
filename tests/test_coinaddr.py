@@ -140,6 +140,8 @@ class TestNanoInvalid:
             # "2" and "l" are not in the Nano alphabet
             b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuoh2l",
             b"",
+            # a trailing newline is not part of an address
+            b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3\n",
         ],
     )
     def test_invalid_nano_addresses(self, address):
@@ -147,3 +149,11 @@ class TestNanoInvalid:
 
         assert result.valid is False
         assert result.network == ""
+
+    def test_nano_request_networks_is_empty(self):
+        from coinaddr.validation import ValidationRequest
+
+        request = ValidationRequest(
+            "nano", b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        )
+        assert request.networks == ()
