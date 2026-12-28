@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Nano (XNO) address validation (`nano_` and legacy `xrb_` addresses)
+
 ### Changed
 - Migrated from setuptools to modern Python packaging using pyproject.toml
 - Added support for uv for package management and environment management

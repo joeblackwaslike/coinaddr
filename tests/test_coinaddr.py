@@ -48,6 +48,24 @@ TEST_DATA = [
     ("ether-zero", "etz", b"900ff070d37657cdf8016bca0d60cb493ebf7f83", "both"),
     ("ethereum", "eth", b"0x154985aD8A10AFe32bdF9CE08b8b9dcD082Db34d", "both"),
     ("ethereum-classic", "etc", b"0x7BC75Dd175D91aE9fbC8a8280056d6D77f90c5f9", "both"),
+    (
+        "nano",
+        "xno",
+        b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+        "main",
+    ),
+    (
+        "nano",
+        "xno",
+        b"xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+        "main",
+    ),
+    (
+        "nano",
+        "xno",
+        b"nano_1111111111111111111111111111111111111111111111111111hifc8npp",
+        "main",
+    ),
 ]
 
 
@@ -105,3 +123,27 @@ class TestExtendingCoinaddr:
 
         validator = Validators.get("new")
         assert NewValidator == validator
+
+
+class TestNanoInvalid:
+    @pytest.mark.parametrize(
+        "address",
+        [
+            # last checksum character changed
+            b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr1",
+            # a public key character changed
+            b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtp1m9fkcm736xtoncuohr3",
+            # wrong prefix
+            b"xno_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+            # too short
+            b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr",
+            # "2" and "l" are not in the Nano alphabet
+            b"nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuoh2l",
+            b"",
+        ],
+    )
+    def test_invalid_nano_addresses(self, address):
+        result = coinaddr.validate("nano", address)
+
+        assert result.valid is False
+        assert result.network == ""

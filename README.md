@@ -23,6 +23,7 @@ A cryptocurrency address inspection/validation library for python.
 * dashcoin
 * neocoin
 * ripple
+* nano
 
 
 ## Installation

@@ -8,7 +8,7 @@ Various validation machinery for validating cryptocurrency addresses.
 """
 
 import re
-from hashlib import sha256
+from hashlib import blake2b, sha256
 import functools
 import operator
 
@@ -174,6 +174,45 @@ class SegWitValidator(ValidatorBase):
             ),
             "unknown",
         )
+
+
+@attr.s(frozen=True, slots=True, eq=False)
+@implementer(IValidator)
+class NanoValidator(ValidatorBase):
+    """Validates Nano (XNO) account addresses.
+
+    An address is a ``nano_`` (or legacy ``xrb_``) prefix followed by 60
+    characters of Nano's base32 alphabet: 52 for the 256-bit public key
+    (with 4 leading zero bits) and 8 for a 40-bit checksum, which is the
+    5-byte blake2b digest of the public key, byte-reversed.
+    """
+
+    name = "Nano"
+    alphabet = "13456789abcdefghijkmnopqrstuwxyz"
+    pattern = re.compile(r"^(nano|xrb)_[13][13456789abcdefghijkmnopqrstuwxyz]{59}$")
+
+    def validate(self):
+        """Validate the address."""
+        try:
+            address = self.request.address.decode("ascii")
+        except UnicodeDecodeError:
+            return False
+
+        if not self.pattern.match(address):
+            return False
+
+        number = 0
+        for char in address.split("_", 1)[1]:
+            number = (number << 5) | self.alphabet.index(char)
+
+        checksum = (number & ((1 << 40) - 1)).to_bytes(5, "big")
+        public_key = (number >> 40).to_bytes(32, "big")
+        return blake2b(public_key, digest_size=5).digest()[::-1] == checksum
+
+    @property
+    def network(self):
+        """Return the network: Nano has a single network."""
+        return "main" if self.validate() else ""
 
 
 # @attr.s(frozen=True, slots=True, eq=False)
